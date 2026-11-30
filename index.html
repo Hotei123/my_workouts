@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121410">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>GZCLP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #121410;
+    --card: #1c201b;
+    --card-2: #242922;
+    --line: rgba(244, 240, 230, 0.1);
+    --text: #f4f0e6;
+    --muted: #a8ae9f;
+    --dim: #7d8476;
+    --accent: #e4f58a;
+    --accent-ink: #1a2110;
+    --t1: #f0a35e;
+    --t2: #9ec1ff;
+    --t3: #b7d7b0;
+    --bad: #ff8d7a;
+    --bad-bg: rgba(255, 141, 122, 0.12);
+    --good: #c6e58a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--text);
+    font-family: Outfit, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    background:
+      radial-gradient(ellipse 90% 40% at 50% -10%, rgba(228, 245, 138, 0.09), transparent 55%),
+      var(--bg);
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .app {
+    width: min(40rem, calc(100% - 1.5rem));
+    margin: 0 auto;
+    padding: 1.25rem 0 3rem;
+  }
+  .word {
+    margin: 0;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--dim);
+  }
+  h1 {
+    margin: 0.15rem 0 0;
+    font-family: Fraunces, Georgia, serif;
+    font-weight: 560;
+    font-size: clamp(3.4rem, 12vw, 5rem);
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+  }
+  h1 span { color: var(--muted); font-size: 0.42em; letter-spacing: 0; display: block; margin-bottom: 0.2rem; }
+  .sub { margin: 0.7rem 0 0; color: var(--muted); }
+  nav {
+    display: flex;
+    gap: 0.35rem;
+    margin: 1.25rem 0;
+    padding: 0.2rem;
+    background: var(--card);
+    border-radius: 999px;
+    border: 1px solid var(--line);
+  }
+  nav { overflow-x: auto; }
+  nav button {
+    flex: 1 0 auto;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 0.55rem 0.65rem;
+    font-size: 0.84rem;
+  }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 0.85rem; list-style: none; padding: 0.55rem 0 0; margin: 0; }
+  .legend li { display: flex; align-items: center; gap: 0.35rem; color: var(--muted); font-size: 0.85rem; }
+  .legend i { width: 0.65rem; height: 0.65rem; border-radius: 99px; display: block; }
+  nav button.on { background: var(--text); color: var(--bg); font-weight: 600; }
+  .note {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 0.9rem;
+    padding: 0.85rem 1rem;
+    color: var(--muted);
+    margin: 0 0 1rem;
+  }
+  .note strong { color: var(--text); font-weight: 600; }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+  .days button {
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 0.8rem;
+    padding: 0.55rem 0.2rem 0.45rem;
+    text-align: center;
+  }
+  .days button.on { border-color: var(--accent); background: #24281c; }
+  .days b { display: block; font-family: Fraunces, Georgia, serif; font-size: 1.35rem; font-weight: 560; }
+  .days i { display: block; min-height: 1em; font-style: normal; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .lift {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    padding: 1rem 1rem 0.7rem;
+    margin-bottom: 0.8rem;
+  }
+  .lift.head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+  .tier {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .t1 { color: var(--t1); }
+  .t2 { color: var(--t2); }
+  .t3 { color: var(--t3); }
+  .rest { color: var(--dim); font-size: 0.85rem; }
+  .lift h2 {
+    margin: 0.2rem 0 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+  .weight {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.35rem 0 0.15rem;
+  }
+  .weight input {
+    width: 4.2ch;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: Fraunces, Georgia, serif;
+    font-size: 3.1rem;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    text-align: right;
+  }
+  .weight .unit { font-size: 1.1rem; color: var(--muted); margin-right: auto; }
+  .step, .mini {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card-2);
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+  .scheme {
+    margin: 0;
+    font-family: Fraunces, Georgia, serif;
+    font-size: 1.45rem;
+  }
+  .why, .aside { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.92rem; }
+  .aside { color: var(--dim); }
+  .stages { display: flex; gap: 0.35rem; margin-top: 0.7rem; }
+  .stages button {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.8rem;
+  }
+  .stages button.on { color: var(--bg); background: var(--text); border-color: var(--text); }
+  .set {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.7rem;
+    align-items: center;
+    padding: 0.45rem 0;
+    border-top: 1px solid var(--line);
+    margin-top: 0.45rem;
+  }
+  .set b { font-weight: 600; }
+  .set span { display: block; color: var(--dim); font-size: 0.8rem; }
+  .set .repbox { display: flex; align-items: center; gap: 0.25rem; }
+  .set input[type="number"] {
+    width: 3.2rem;
+    text-align: center;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    border-radius: 0.55rem;
+    padding: 0.4rem 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .set input[type="checkbox"] {
+    width: 1.45rem;
+    height: 1.45rem;
+    margin: 0;
+    padding: 0;
+    flex: 0 0 auto;
+    accent-color: var(--accent);
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .set.short { background: var(--bad-bg); margin-left: -0.5rem; margin-right: -0.5rem; padding-left: 0.5rem; padding-right: 0.5rem; border-radius: 0.55rem; }
+  .set.short input[type="number"] { color: var(--bad); border-color: var(--bad); }
+  .timers { display: flex; gap: 0.4rem; margin: 0.2rem 0 0.3rem; }
+  .timers button, .ghost, .primary, .danger {
+    border-radius: 999px;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--line);
+    background: var(--card-2);
+  }
+  .finish {
+    margin-top: 0.4rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    padding: 1rem;
+  }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  label.field { display: flex; flex-direction: column; gap: 0.25rem; color: var(--dim); font-size: 0.8rem; }
+  label.field input {
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    padding: 0.55rem 0.7rem;
+  }
+  .primary {
+    width: 100%;
+    margin-top: 0.8rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: transparent;
+    font-weight: 600;
+    padding: 0.85rem;
+  }
+  .summary {
+    background: #24281c;
+    border: 1px solid rgba(228, 245, 138, 0.35);
+    border-radius: 1.1rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+  .summary h2 { margin: 0.2rem 0 0.6rem; font-family: Fraunces, Georgia, serif; font-weight: 560; }
+  .summary ul { margin: 0; padding-left: 1.1rem; }
+  .summary li { margin: 0.25rem 0; }
+  .rowbtns { display: flex; gap: 0.4rem; margin-top: 0.8rem; }
+  .daycard, .logitem, .rule {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.7rem;
+  }
+  .daycard.next { border-color: rgba(228, 245, 138, 0.45); }
+  .daycard h2, .rule h2 { margin: 0 0 0.4rem; font-size: 1.15rem; }
+  .daycard p, .logitem p { margin: 0.15rem 0; }
+  .k { color: var(--dim); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 0.35rem 0.3rem; border-bottom: 1px solid var(--line); }
+  th { color: var(--dim); font-weight: 500; }
+  .logitem header { display: flex; justify-content: space-between; gap: 0.5rem; }
+  .logitem .miss { color: var(--bad); }
+  .pending { border-style: dashed; }
+  .settings { display: grid; gap: 0.55rem; }
+  .settings label { display: flex; justify-content: space-between; gap: 1rem; align-items: center; color: var(--muted); }
+  .settings input { width: 5rem; background: var(--card-2); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.4rem 0.5rem; text-align: right; }
+  #timer, #modal {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: end center;
+    background: rgba(0, 0, 0, 0.55);
+    padding: 1rem;
+  }
+  #timer[hidden], #modal[hidden] { display: none; }
+  .sheet {
+    width: min(28rem, 100%);
+    background: #1a1e18;
+    border: 1px solid var(--line);
+    border-radius: 1.2rem;
+    padding: 1.2rem;
+    margin-bottom: 0.5rem;
+  }
+  .clock {
+    font-family: Fraunces, Georgia, serif;
+    font-size: 5rem;
+    line-height: 1;
+    margin: 0.2rem 0 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+<div id="timer" hidden></div>
+<div id="modal" hidden></div>
+<noscript>This page needs JavaScript to show your workout.</noscript>
+<script>
+const KEY = "gzclp-app-v2";
+const DAYS = {
+  1: [
+    { name: "Squat", tier: 1 },
+    { name: "Bench Press", tier: 2 },
+    { name: "Lat Pulldown", tier: 3 }
+  ],
+  2: [
+    { name: "Overhead Press", tier: 1 },
+    { name: "Deadlift", tier: 2 },
+    { name: "Dumbbell Row", tier: 3 }
+  ],
+  3: [
+    { name: "Bench Press", tier: 1 },
+    { name: "Squat", tier: 2 },
+    { name: "Lat Pulldown", tier: 3 }
+  ],
+  4: [
+    { name: "Deadlift", tier: 1 },
+    { name: "Overhead Press", tier: 2 },
+    { name: "Dumbbell Row", tier: 3 }
+  ]
+};
+const SCHEMES = {
+  1: {
+    1: { sets: 5, reps: 3, amrap: true },
+    2: { sets: 6, reps: 2, amrap: true },
+    3: { sets: 10, reps: 1, amrap: true }
+  },
+  2: {
+    1: { sets: 3, reps: 10, amrap: false },
+    2: { sets: 3, reps: 8, amrap: false },
+    3: { sets: 3, reps: 6, amrap: false }
+  },
+  3: {
+    1: { sets: 3, reps: 15, amrap: true }
+  }
+};
+const REST = {
+  1: { label: "3–5 min", buttons: [[180, "3:00"], [300, "5:00"]] },
+  2: { label: "2–3 min", buttons: [[120, "2:00"], [180, "3:00"]] },
+  3: { label: "1–1.5 min", buttons: [[60, "1:00"], [90, "1:30"]] }
+};
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function H(day, date, body, lifts, extra) {
+  extra = extra || {};
+  return {
+    day, date, body,
+    pending: !!extra.pending,
+    waist: extra.waist || null,
+    lifts: lifts.map(function (row) {
+      return { name: row[0], weight: row[1], reps: row[2], note: row[3] || "" };
+    })
+  };
+}
+
+function startLift(name, tier, weight, last, aside) {
+  return {
+    name: name,
+    tier: tier,
+    weight: weight,
+    stage: 1,
+    lastStage1Weight: weight,
+    pendingTest: false,
+    aside: aside || "",
+    last: last || null
+  };
+}
+
+function freshState() {
+  const later = "Not in the first session. Starting at 4 kg, Stage 1.";
+  return {
+    version: 2,
+    tab: "today",
+    viewDay: 1,
+    nextDay: 1,
+    increments: { upper: 2, lower: 4, accessory: 1, t2Reset: 8 },
+    summary: null,
+    undo: null,
+    drafts: {},
+    lifts: {
+      "Squat|1": startLift("Squat", 1, 4, { date: null, weight: 4, reps: [16,10,10,20,25], success: true }),
+      "Bench Press|2": startLift("Bench Press", 2, 4, { date: null, weight: 4, reps: [10,10,10], success: true }),
+      "Lat Pulldown|3": startLift("Lat Pulldown", 3, 4, { date: null, weight: 4, reps: [20,20,20], success: true }),
+      "Squat|2": startLift("Squat", 2, 4, null, later),
+      "Bench Press|1": startLift("Bench Press", 1, 4, null, later),
+      "Overhead Press|1": startLift("Overhead Press", 1, 4, null, later),
+      "Overhead Press|2": startLift("Overhead Press", 2, 4, null, later),
+      "Deadlift|1": startLift("Deadlift", 1, 4, null, later),
+      "Deadlift|2": startLift("Deadlift", 2, 4, null, later),
+      "Dumbbell Row|3": startLift("Dumbbell Row", 3, 4, null, later)
+    },
+    history: [
+      H(1, null, null, [["Squat", 4, [16,10,10,20,25]], ["Bench Press", 4, [10,10,10]], ["Lat Pulldown", 4, [20,20,20]]])
+    ]
+  };
+}
+
+let state = load();
+let timerId = null;
+let timerLeft = 0;
+let timerEndsAt = 0;
+let audioCtx = null;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return freshState();
+    const data = JSON.parse(raw);
+    if (!data || data.version !== 2 || !data.lifts || !data.lifts["Squat|1"]) return freshState();
+    Object.keys(data.lifts).forEach(function (key) {
+      const rec = data.lifts[key];
+      if (rec.aside && rec.aside.indexOf("Restarted at the first session's weight") === 0) rec.aside = "";
+    });
+    return data;
+  } catch (err) {
+    return freshState();
+  }
+}
+function persist() {
+  const copy = Object.assign({}, state);
+  delete copy.prompt;
+  delete copy.locked;
+  try { localStorage.setItem(KEY, JSON.stringify(copy)); } catch (err) { /* keep going */ }
+}
+function keyOf(lift) { return lift.name + "|" + lift.tier; }
+function schemeOf(rec) {
+  const table = SCHEMES[rec.tier] || SCHEMES[3];
+  return table[rec.stage] || table[1];
+}
+function schemeLabel(tier, stage) {
+  const s = (SCHEMES[tier] || SCHEMES[3])[stage] || SCHEMES[tier][1];
+  return s.sets + "×" + s.reps + (s.amrap ? "+" : "");
+}
+function roundKg(n) { return Math.round(n * 10) / 10; }
+function fmtKg(n) {
+  const r = roundKg(Number(n));
+  if (!Number.isFinite(r)) return "0";
+  return Number.isInteger(r) ? String(r) : r.toFixed(1);
+}
+function todayISO() {
+  const n = new Date();
+  return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
+}
+function prettyDate(iso) {
+  if (!iso) return "No date";
+  const parts = iso.split("-");
+  return Number(parts[2]) + " " + MONTHS[Number(parts[1]) - 1] + " " + parts[0];
+}
+function fileDate(iso) {
+  if (!iso) return "";
+  const p = iso.split("-");
+  return p[2] + "/" + p[1] + "/" + p[0];
+}
+function daysSince(iso) {
+  const then = new Date(iso + "T12:00:00");
+  const now = new Date();
+  return Math.floor((now.setHours(12, 0, 0, 0) - then.getTime()) / 86400000);
+}
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function incrementFor(name) {
+  if (name === "Squat" || name === "Deadlift") return Number(state.increments.lower);
+  if (name === "Bench Press" || name === "Overhead Press") return Number(state.increments.upper);
+  return Number(state.increments.accessory);
+}
+function latestDated() {
+  for (let i = 0; i < state.history.length; i++) {
+    if (state.history[i].date) return state.history[i];
+  }
+  return null;
+}
+function draftFor(day) {
+  if (!state.drafts) state.drafts = {};
+  if (!state.drafts[day]) state.drafts[day] = { date: todayISO(), body: "", reps: {}, done: {}, fiveRm: {} };
+  const d = state.drafts[day];
+  if (!d.reps) d.reps = {};
+  if (!d.done) d.done = {};
+  if (!d.fiveRm) d.fiveRm = {};
+  DAYS[day].forEach(function (lift) {
+    const key = keyOf(lift);
+    const rec = state.lifts[key];
+    if (rec.pendingTest) return;
+    const scheme = schemeOf(rec);
+    if (!d.reps[key] || d.reps[key].length !== scheme.sets) {
+      d.reps[key] = Array(scheme.sets).fill(scheme.reps);
+      d.done[key] = Array(scheme.sets).fill(false);
+    }
+    if (!d.done[key] || d.done[key].length !== scheme.sets) {
+      d.done[key] = Array(scheme.sets).fill(false);
+    }
+  });
+  return d;
+}
+function deltaLine(rec) {
+  if (rec.pendingTest) return "Work up to a 5-rep max";
+  const last = rec.last;
+  if (!last) return "";
+  const diff = roundKg(rec.weight - last.weight);
+  const signed = (diff > 0 ? "+" : "") + fmtKg(diff) + " kg from last time";
+  if (rec.tier === 3) {
+    const amrap = last.reps[last.reps.length - 1];
+    if (diff === 0) return "Hold. Last AMRAP was " + amrap + ". Add weight at 25.";
+    return signed + ". Last AMRAP was " + amrap + ".";
+  }
+  if (last.success && diff === 0) return "";
+  if (!last.success && diff === 0) return "Same weight. Now " + schemeLabel(rec.tier, rec.stage) + ".";
+  if (last.success && diff === incrementFor(rec.name)) return "+" + fmtKg(diff) + " kg from last time";
+  return signed;
+}
+function lastLine(rec) {
+  const last = rec.last;
+  if (!last || !last.date) return "";
+  if (last.test) return "Last time " + prettyDate(last.date) + ": 5RM at " + fmtKg(last.weight) + " kg";
+  const reps = last.reps ? last.reps.join("-") : "";
+  return "Last time, " + prettyDate(last.date) + ": " + fmtKg(last.weight) + " kg · " + reps + (last.success ? "" : " · missed");
+}
+function tierOf(day, name) {
+  const found = DAYS[day].find(function (lift) { return lift.name === name; });
+  return found ? found.tier : null;
+}
+function missedHistorically(day, lift) {
+  if (!lift.reps) return false;
+  const tier = tierOf(day, lift.name);
+  if (!tier) return false;
+  const stages = SCHEMES[tier];
+  return Object.keys(stages).some(function (stage) {
+    const s = stages[stage];
+    return lift.reps.length === s.sets && lift.reps.some(function (r) { return r < s.reps; });
+  });
+}
+
+const LIFT_COLOR = {
+  "Squat": "#f0a35e",
+  "Bench Press": "#9ec1ff",
+  "Deadlift": "#e4f58a",
+  "Overhead Press": "#f0a0c8",
+  "Lat Pulldown": "#b7d7b0",
+  "Dumbbell Row": "#e7c48a"
+};
+
+function chartSessions() {
+  const rows = [];
+  const seen = {};
+  state.history.forEach(function (s) {
+    if (!s.date || s.pending) return;
+    const lifts = (s.lifts || []).filter(function (lift) {
+      return lift.weight != null && Number.isFinite(Number(lift.weight));
+    }).map(function (lift) { return [lift.name, Number(lift.weight)]; });
+    const key = s.date + "|" + JSON.stringify(lifts);
+    if (seen[key] || !lifts.length) return;
+    seen[key] = true;
+    rows.push({
+      date: s.date,
+      body: s.body == null || s.body === "" ? null : Number(s.body),
+      lifts: lifts
+    });
+  });
+  rows.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  return rows;
+}
+function seriesByTier(sessions, tier) {
+  const map = {};
+  sessions.forEach(function (s) {
+    const lift = s.lifts[tier];
+    if (!lift) return;
+    if (!map[lift[0]]) map[lift[0]] = [];
+    map[lift[0]].push({ t: s.date, y: Number(lift[1]) });
+  });
+  return Object.keys(map).sort().map(function (name) {
+    return { name: name, color: LIFT_COLOR[name] || "#f4f0e6", points: map[name] };
+  });
+}
+function stamp(iso) { return Date.parse(iso + "T12:00:00"); }
+function shortDate(iso) {
+  const p = iso.split("-");
+  return Number(p[2]) + " " + MONTHS[Number(p[1]) - 1];
+}
+function svgChart(series, hlines) {
+  const points = [];
+  series.forEach(function (s) { s.points.forEach(function (p) { points.push(p); }); });
+  if (!points.length) return '<p class="aside">No dated sessions yet.</p>';
+  const w = 640;
+  const h = 260;
+  const pad = { l: 48, r: 28, t: 16, b: 40 };
+  const times = points.map(function (p) { return stamp(p.t); });
+  let yMin = Math.min.apply(null, points.map(function (p) { return p.y; }).concat((hlines || []).map(function (line) { return line.y; })));
+  let yMax = Math.max.apply(null, points.map(function (p) { return p.y; }).concat((hlines || []).map(function (line) { return line.y; })));
+  if (yMin === yMax) { yMin -= 1; yMax += 1; }
+  const slack = (yMax - yMin) * 0.1;
+  yMin -= slack;
+  yMax += slack;
+  const tMin = Math.min.apply(null, times);
+  const tMax = Math.max.apply(null, times);
+  function xOf(iso) {
+    const span = w - pad.l - pad.r;
+    if (tMax === tMin) return pad.l + span / 2;
+    return pad.l + (stamp(iso) - tMin) / (tMax - tMin) * span;
+  }
+  function yOf(v) {
+    return pad.t + (1 - (v - yMin) / (yMax - yMin)) * (h - pad.t - pad.b);
+  }
+  const parts = [];
+  const step = niceStep(yMax - yMin, 4);
+  const tick0 = Math.ceil(yMin / step) * step;
+  for (let v = tick0; v <= yMax + step * 0.01; v += step) {
+    const yy = yOf(v);
+    parts.push('<line x1="' + pad.l + '" x2="' + (w - pad.r) + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="rgba(244,240,230,0.1)"/>');
+    parts.push('<text x="' + (pad.l - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" fill="#a8ae9f" font-size="12">' + fmtKg(v) + "</text>");
+  }
+  const labelTimes = tMax === tMin ? [tMin] : [0, 1, 2, 3].map(function (i) {
+    return tMin + (tMax - tMin) * i / 3;
+  });
+  labelTimes.forEach(function (ms, i) {
+    const d = new Date(ms);
+    const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const anchor = i === 0 ? "start" : i === labelTimes.length - 1 ? "end" : "middle";
+    const xx = i === 0 ? pad.l : i === labelTimes.length - 1 ? w - pad.r : xOf(iso);
+    parts.push('<text x="' + xx.toFixed(1) + '" y="' + (h - 14) + '" text-anchor="' + anchor + '" fill="#a8ae9f" font-size="12">' + shortDate(iso) + "</text>");
+  });
+  (hlines || []).forEach(function (line) {
+    const yy = yOf(line.y);
+    parts.push('<line x1="' + pad.l + '" x2="' + (w - pad.r) + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="' + line.color + '" stroke-dasharray="5 4"/>');
+  });
+  series.forEach(function (s) {
+    if (s.points.length > 1) {
+      const d = s.points.map(function (p) { return xOf(p.t).toFixed(1) + "," + yOf(p.y).toFixed(1); }).join(" ");
+      parts.push('<polyline fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' + d + '"/>');
+    }
+    s.points.forEach(function (p) {
+      parts.push('<circle cx="' + xOf(p.t).toFixed(1) + '" cy="' + yOf(p.y).toFixed(1) + '" r="3.2" fill="' + s.color + '"><title>' + esc(s.name) + " · " + prettyDate(p.t) + " · " + fmtKg(p.y) + " kg</title></circle>");
+    });
+  });
+  return '<svg viewBox="0 0 ' + w + " " + h + '" role="img">' + parts.join("") + "</svg>";
+}
+function niceStep(span, count) {
+  const raw = span / count;
+  if (!Number.isFinite(raw) || raw <= 0) return 1;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const err = raw / pow;
+  if (err >= 7.5) return 10 * pow;
+  if (err >= 3.5) return 5 * pow;
+  if (err >= 1.5) return 2 * pow;
+  return pow;
+}
+function legend(items) {
+  return '<ul class="legend">' + items.map(function (item) {
+    return '<li><i style="background:' + item.color + '"></i>' + esc(item.name) + "</li>";
+  }).join("") + "</ul>";
+}
+function viewProgress() {
+  const sessions = chartSessions();
+  const dated = sessions.length;
+  const first = dated ? prettyDate(sessions[0].date) : "";
+  const last = dated ? prettyDate(sessions[dated - 1].date) : "";
+  const tiers = [
+    ["Tier 1", "The heavy sets. First lift of each day.", 0],
+    ["Tier 2", "The higher-rep sets. Second lift of each day.", 1],
+    ["Tier 3", "Accessories. Third lift of each day.", 2]
+  ];
+  let html = '<h1><span>Over</span>time</h1>';
+  html += '<p class="sub">' + (dated ? first + " to " + last + " · " + dated + " dated sessions." : "No dated sessions yet.") + " A workout finished here is added when it has a date.</p>";
+  tiers.forEach(function (tier) {
+    const series = seriesByTier(sessions, tier[2]);
+    html += '<article class="rule chart"><h2>' + tier[0] + "</h2>";
+    html += '<p class="aside">' + tier[1] + "</p>";
+    html += svgChart(series);
+    html += legend(series);
+    html += "</article>";
+  });
+  const bodyPoints = sessions.filter(function (s) { return Number.isFinite(s.body); }).map(function (s) {
+    return { t: s.date, y: s.body };
+  });
+  const body = [{ name: "Body weight", color: "#9ec1ff", points: bodyPoints }];
+  const minW = bodyPoints.length ? Math.min.apply(null, bodyPoints.map(function (p) { return p.y; })) : null;
+  const maxW = bodyPoints.length ? Math.max.apply(null, bodyPoints.map(function (p) { return p.y; })) : null;
+  html += '<article class="rule chart"><h2>Body weight</h2>';
+  html += '<p class="aside">Kilograms on the session date.</p>';
+  html += svgChart(body, minW == null ? [] : [
+    { y: minW, color: "#b6e37a" },
+    { y: maxW, color: "#ff8d7a" }
+  ]);
+  html += legend(minW == null ? [{ name: "Body weight", color: "#9ec1ff" }] : [
+    { name: "Body weight", color: "#9ec1ff" },
+    { name: "Min " + fmtKg(minW) + " kg", color: "#b6e37a" },
+    { name: "Max " + fmtKg(maxW) + " kg", color: "#ff8d7a" }
+  ]);
+  html += "</article>";
+  return html;
+}
+
+function render(scroll) {
+  const y = scroll === "top" ? 0 : window.scrollY;
+  const app = document.getElementById("app");
+  const tab = state.tab || "today";
+  app.innerHTML = [
+    '<p class="word">GZCLP</p>',
+    '<nav>',
+    tabBtn("today", "Today"),
+    tabBtn("days", "Days"),
+    tabBtn("log", "Log"),
+    tabBtn("progress", "Progress"),
+    tabBtn("rules", "Rules"),
+    "</nav>",
+    tab === "today" ? viewToday() : "",
+    tab === "days" ? viewDays() : "",
+    tab === "log" ? viewLog() : "",
+    tab === "progress" ? viewProgress() : "",
+    tab === "rules" ? viewRules() : "",
+  ].join("");
+  renderModal();
+  window.scrollTo(0, y);
+}
+function tabBtn(id, label) {
+  return '<button type="button" data-act="tab" data-tab="' + id + '"' + (state.tab === id ? ' class="on"' : "") + ">" + label + "</button>";
+}
+
+function viewToday() {
+  const day = state.viewDay || state.nextDay;
+  const names = DAYS[day].map(function (lift) { return lift.name; }).join(" · ");
+  return [
+    "<h1><span>Day</span>" + day + "</h1>",
+    '<p class="sub">' + esc(names) + "</p>",
+    restBanner(),
+    summaryBlock(),
+    daySwitcher(),
+    DAYS[day].map(liftCard).join(""),
+    finishBar(day)
+  ].join("");
+}
+function restBanner() {
+  const latest = latestDated();
+  if (!latest) return "";
+  const gap = daysSince(latest.date);
+  let text = "";
+  if (gap <= 0) text = "You logged a workout today. Leave at least one rest day before the next one.";
+  else if (gap === 1) text = "You trained yesterday. The program asks for a rest day before this session.";
+  else if (gap > 60) text = "Last log: <strong>" + prettyDate(latest.date) + "</strong>, " + gap + " days ago. These are the next weights those records call for. Lower a lift if you are easing back in.";
+  if (!text) return "";
+  return '<p class="note">' + text + "</p>";
+}
+function summaryBlock() {
+  if (!state.summary) return "";
+  const items = state.summary.map(function (line) { return "<li>" + esc(line) + "</li>"; }).join("");
+  return [
+    '<section class="summary">',
+    '<p class="word">Saved</p>',
+    "<h2>Next up is Day " + state.nextDay + "</h2>",
+    "<ul>" + items + "</ul>",
+    '<div class="rowbtns">',
+    state.undo ? '<button type="button" class="ghost" data-act="undo">Undo</button>' : "",
+    '<button type="button" class="ghost" data-act="dismiss">Continue</button>',
+    "</div></section>"
+  ].join("");
+}
+function daySwitcher() {
+  let html = '<div class="days">';
+  for (let day = 1; day <= 4; day++) {
+    const on = day === state.viewDay;
+    html += '<button type="button" data-act="day" data-day="' + day + '"' + (on ? ' class="on"' : "") + ">";
+    html += "<b>" + day + "</b>";
+    html += "<i>" + (day === state.nextDay ? "Next" : "") + "</i>";
+    html += "</button>";
+  }
+  return html + "</div>";
+}
+function liftCard(lift) {
+  const key = keyOf(lift);
+  const rec = state.lifts[key];
+  const draft = draftFor(state.viewDay);
+  const rest = REST[lift.tier];
+  if (rec.pendingTest) return testCard(lift, rec, draft, rest);
+  const scheme = schemeOf(rec);
+  const why = deltaLine(rec);
+  const reps = draft.reps[key];
+  const sets = reps.map(function (rep, i) {
+    const amrap = scheme.amrap && i === reps.length - 1;
+    const short = Number(rep) < scheme.reps;
+    return [
+      '<div class="set' + (short ? " short" : "") + '" data-key="' + esc(key) + '" data-i="' + i + '">',
+      '<input type="checkbox" aria-label="Set ' + (i + 1) + ' done"' + (draft.done[key][i] ? " checked" : "") + ' data-field="done" data-key="' + esc(key) + '" data-i="' + i + '">',
+      "<div><b>Set " + (i + 1) + "</b><span>" + (amrap ? "AMRAP · at least " + scheme.reps : scheme.reps + " reps") + "</span></div>",
+      '<div class="repbox">',
+      '<button type="button" class="mini" aria-label="Fewer reps" data-act="rdec" data-key="' + esc(key) + '" data-i="' + i + '" data-target="' + scheme.reps + '">−</button>',
+      '<input type="number" min="0" step="1" inputmode="numeric" data-field="rep" data-key="' + esc(key) + '" data-i="' + i + '" data-target="' + scheme.reps + '" value="' + esc(rep) + '">',
+      '<button type="button" class="mini" aria-label="More reps" data-act="rinc" data-key="' + esc(key) + '" data-i="' + i + '" data-target="' + scheme.reps + '">+</button>',
+      "</div></div>"
+    ].join("");
+  }).join("");
+  const stageButtons = lift.tier === 3 ? "" : [1, 2, 3].map(function (stage) {
+    return '<button type="button" data-act="stage" data-key="' + esc(key) + '" data-stage="' + stage + '"' + (rec.stage === stage ? ' class="on"' : "") + ">Stage " + stage + "</button>";
+  }).join("");
+  return [
+    '<article class="lift">',
+    '<div class="head"><p class="tier t' + lift.tier + '">Tier ' + lift.tier + "</p><p class=\"rest\">Rest " + rest.label + "</p></div>",
+    "<h2>" + esc(lift.name) + "</h2>",
+    weightRow(key, rec.weight),
+    '<p class="scheme">' + schemeLabel(lift.tier, rec.stage) + "</p>",
+    why ? '<p class="why">' + esc(why) + "</p>" : "",
+    lastLine(rec) ? '<p class="aside">' + esc(lastLine(rec)) + "</p>" : "",
+    rec.aside ? '<p class="aside">' + esc(rec.aside) + "</p>" : "",
+    scheme.amrap ? '<p class="aside">Last set: as many as you can, leaving 1–2 reps in the tank. Stop when the bar slows down.</p>' : "",
+    lift.tier < 3 ? '<div class="stages">' + stageButtons + "</div>" : "",
+    sets,
+    '<div class="timers">' + rest.buttons.map(function (b) {
+      return '<button type="button" data-act="rest" data-sec="' + b[0] + '">Rest ' + b[1] + "</button>";
+    }).join("") + "</div>",
+    "</article>"
+  ].join("");
+}
+function testCard(lift, rec, draft, rest) {
+  const key = keyOf(lift);
+  const five = draft.fiveRm[key] || "";
+  const restart = five ? fmtKg(Math.round(Number(five) * 0.85)) + " kg" : "—";
+  return [
+    '<article class="lift">',
+    '<div class="head"><p class="tier t' + lift.tier + '">Tier ' + lift.tier + "</p><p class=\"rest\">5-rep max</p></div>",
+    "<h2>" + esc(lift.name) + "</h2>",
+    '<p class="why">The last stage was missed. Work up to a heavy set of 5, leaving 1–2 reps in the tank. The next cycle starts at 85% of that weight, rounded to the nearest 1 kg, back on 5×3+.</p>',
+    '<label class="field">Weight you lift for 5<input type="number" min="0" step="1" inputmode="decimal" data-field="fiverm" data-key="' + esc(key) + '" value="' + esc(five) + '"></label>',
+    '<p class="why">Restart weight: <strong class="restart">' + restart + "</strong></p>",
+    '<div class="timers"><button type="button" data-act="rest" data-sec="180">Rest 3:00</button></div>',
+    "</article>"
+  ].join("");
+}
+function weightRow(key, weight) {
+  return [
+    '<div class="weight">',
+    '<button type="button" class="step" aria-label="Decrease weight" data-act="wdec" data-key="' + esc(key) + '">−</button>',
+    '<input type="number" min="0" step="1" inputmode="decimal" data-field="weight" data-key="' + esc(key) + '" value="' + fmtKg(weight) + '" aria-label="Weight in kilograms">',
+    '<span class="unit">kg</span>',
+    '<button type="button" class="step" aria-label="Increase weight" data-act="winc" data-key="' + esc(key) + '">+</button>',
+    "</div>"
+  ].join("");
+}
+function finishBar(day) {
+  const draft = draftFor(day);
+  const lookingAhead = day !== state.nextDay;
+  return [
+    '<section class="finish">',
+    '<div class="fields">',
+    '<label class="field">Date<input type="date" data-field="date" value="' + esc(draft.date || todayISO()) + '"></label>',
+    '<label class="field">Body weight, kg<input type="number" min="0" step="0.1" inputmode="decimal" data-field="body" value="' + esc(draft.body) + '"></label>',
+    "</div>",
+    '<button type="button" class="primary" data-act="finish">' + (lookingAhead ? "Log Day " + day + " anyway" : "Finish Day " + day) + "</button>",
+    "</section>"
+  ].join("");
+}
+
+function viewDays() {
+  let html = '<h1><span>Four</span>days</h1><p class="sub">Train with at least one rest day between sessions. On a Monday / Wednesday / Friday week the days rotate, so Monday is not always Day 1.</p>';
+  html += '<div class="rule"><p class="k">Example</p><p>Mon Day 1 · Wed Day 2 · Fri Day 3 · Mon Day 4 · Wed Day 1 · Fri Day 2</p></div>';
+  for (let day = 1; day <= 4; day++) {
+    html += '<article class="daycard' + (day === state.nextDay ? " next" : "") + '">';
+    html += '<p class="k">' + (day === state.nextDay ? "Up next" : "Day") + "</p>";
+    html += "<h2>Day " + day + "</h2>";
+    DAYS[day].forEach(function (lift) {
+      const rec = state.lifts[keyOf(lift)];
+      const scheme = rec.pendingTest ? "5RM test" : schemeLabel(lift.tier, rec.stage);
+      html += "<p><span class=\"tier t" + lift.tier + "\">T" + lift.tier + "</span> " + esc(lift.name) + " · <strong>" + fmtKg(rec.weight) + " kg</strong> · " + scheme + " · rest " + REST[lift.tier].label + "</p>";
+    });
+    html += '<button type="button" class="ghost" data-act="go-day" data-day="' + day + '">Open</button>';
+    html += "</article>";
+  }
+  return html;
+}
+
+function viewLog() {
+  let html = '<h1><span>Your</span>log</h1><p class="sub">Newest first, in the same shape as workouts.txt. Sessions you finish here stay in this browser.</p>';
+  html += '<div class="rowbtns"><button type="button" class="ghost" data-act="copy">Copy log</button></div>';
+  state.history.forEach(function (session) {
+    html += '<article class="logitem' + (session.pending ? " pending" : "") + '">';
+    html += "<header><strong>Day " + session.day + "</strong><span>" + (session.date ? prettyDate(session.date) : "No date") + "</span></header>";
+    const meta = [];
+    if (session.body != null && session.body !== "") meta.push(fmtKg(session.body) + " kg");
+    if (session.waist) meta.push("waist " + session.waist + " cm");
+    if (session.pending) meta.push("not counted");
+    if (meta.length) html += '<p class="aside">' + esc(meta.join(" · ")) + "</p>";
+    session.lifts.forEach(function (lift) {
+      const reps = lift.reps ? lift.reps.join("-") : (lift.note || "reps not logged");
+      const miss = missedHistorically(session.day, lift);
+      html += '<p class="' + (miss ? "miss" : "") + '">' + esc(lift.name) + " · " + fmtKg(lift.weight) + " kg · " + esc(reps) + "</p>";
+    });
+    html += "</article>";
+  });
+  return html;
+}
+
+function viewRules() {
+  const inc = state.increments;
+  return [
+    '<h1><span>How it</span>moves</h1>',
+    '<p class="sub">From the GZCLP page saved in this folder. Each day has three lifts.</p>',
+    '<article class="rule"><h2>The days</h2>',
+    "<table><thead><tr><th></th><th>Day 1</th><th>Day 2</th><th>Day 3</th><th>Day 4</th></tr></thead><tbody>",
+    "<tr><th>Tier 1</th><td>Squat</td><td>Overhead Press</td><td>Bench Press</td><td>Deadlift</td></tr>",
+    "<tr><th>Tier 2</th><td>Bench Press</td><td>Deadlift</td><td>Squat</td><td>Overhead Press</td></tr>",
+    "<tr><th>Tier 3</th><td>Lat Pulldown</td><td>Dumbbell Row</td><td>Lat Pulldown</td><td>Dumbbell Row</td></tr>",
+    "</tbody></table></article>",
+    '<article class="rule"><h2>Sets</h2>',
+    "<p>A plus means the last set is as many reps as possible. Stop with 1–2 reps left, when the bar speed drops. That is not a grind to failure.</p>",
+    "<table><thead><tr><th></th><th>Tier 1</th><th>Tier 2</th><th>Tier 3</th></tr></thead><tbody>",
+    "<tr><th>Stage 1</th><td>5×3+</td><td>3×10</td><td>3×15+</td></tr>",
+    "<tr><th>Stage 2</th><td>6×2+</td><td>3×8</td><td>n/a</td></tr>",
+    "<tr><th>Stage 3</th><td>10×1+</td><td>3×6</td><td>n/a</td></tr>",
+    "<tr><th>Rest</th><td>3–5 min</td><td>2–3 min</td><td>1–1.5 min</td></tr>",
+    "</tbody></table></article>",
+    '<article class="rule"><h2>When you hit the reps</h2>',
+    "<p>Add weight next time and keep the stage. The page says 5 lb for bench and overhead press, and 10 lb for squat and deadlift. Your log jumps by " + fmtKg(inc.upper) + " kg and " + fmtKg(inc.lower) + " kg, so that is what this app adds.</p>",
+    "<p>Tier 3 adds weight when the AMRAP reaches 25. Until then the weight stays. There is no later stage for Tier 3; a short set means you repeat it.</p></article>",
+    '<article class="rule"><h2>When you miss</h2>',
+    "<p>Keep the weight and move to the next stage. A miss does not also add weight.</p>",
+    "<p>Miss the last Tier 1 stage and the next step is a 5-rep max. The new cycle starts at 85% of that weight, back on 5×3+.</p>",
+    "<p>Miss the last Tier 2 stage and go back to Stage 1. Take the last weight you used on Stage 1, including the session you missed, and add about 15–20 lb. This app adds " + fmtKg(inc.t2Reset) + " kg, which you can change below.</p></article>",
+    '<article class="rule"><h2>Plates</h2>',
+    '<div class="settings">',
+    settingField("upper", "Bench and press, kg"),
+    settingField("lower", "Squat and deadlift, kg"),
+    settingField("accessory", "Tier 3, kg"),
+    settingField("t2Reset", "Tier 2 restart add, kg"),
+    "</div></article>",
+    '<article class="rule"><h2>Stored in this browser</h2>',
+    "<p>Finishing a day updates the next weights here, and progress only includes those dated sessions. Copy the log if you want it in workouts.txt. Resetting returns the app to Day 1 at the first session's weights. Everything from before this restart is in the archive folder, which this app does not read.</p>",
+    '<button type="button" class="ghost" data-act="reset">Reset to Day 1</button>',
+    "</article>"
+  ].join("");
+}
+function settingField(key, label) {
+  return '<label>' + label + '<input type="number" min="0" step="0.5" data-field="inc" data-inc="' + key + '" value="' + esc(state.increments[key]) + '"></label>';
+}
+
+function renderModal() {
+  const modal = document.getElementById("modal");
+  const prompt = state.prompt;
+  if (!prompt) { modal.hidden = true; modal.innerHTML = ""; return; }
+  const item = prompt.queue[prompt.index];
+  let body = "";
+  if (item.kind === "t1") {
+    body = [
+      "<h2>" + esc(item.name) + " missed " + schemeLabel(1, 3) + "</h2>",
+      "<p>Test a 5-rep max. The next cycle of 5×3+ starts at 85% of it, rounded to the nearest 1 kg.</p>",
+      '<label class="field">5RM, kg<input id="five-input" type="number" min="0" step="1" inputmode="decimal" value="' + esc(item.five || "") + '"></label>',
+      '<button type="button" class="primary" data-act="use-five">Use 85% of this</button>',
+      '<button type="button" class="ghost" data-act="test-later">Test it next time</button>'
+    ].join("");
+  } else {
+    const add = Number(item.add);
+    const restart = roundKg(item.base + add);
+    body = [
+      "<h2>" + esc(item.name) + " missed " + schemeLabel(2, 3) + "</h2>",
+      "<p>Restart Stage 1 from the last weight you used on Stage 1, plus 15–20 lb.</p>",
+      "<p>Last Stage 1 weight: <strong>" + fmtKg(item.base) + " kg</strong></p>",
+      '<label class="field">Add, kg<input id="add-input" type="number" min="0" step="0.5" inputmode="decimal" value="' + esc(add) + '"></label>',
+      '<p class="why">Restart at <strong id="restart-preview">' + fmtKg(restart) + " kg</strong>, 3×10.</p>",
+      '<button type="button" class="primary" data-act="use-t2">Restart there</button>'
+    ].join("");
+  }
+  modal.hidden = false;
+  modal.innerHTML = '<div class="sheet" role="dialog">' + body + '<button type="button" class="ghost" data-act="prompt-back">Back</button></div>';
+}
+
+function readDraftFromDom(day) {
+  const draft = draftFor(day);
+  document.querySelectorAll("[data-field]").forEach(function (el) {
+    if (el.dataset.field === "rep") draft.reps[el.dataset.key][Number(el.dataset.i)] = Number(el.value);
+    if (el.dataset.field === "weight" && el.value !== "") state.lifts[el.dataset.key].weight = Number(el.value);
+    if (el.dataset.field === "fiverm") draft.fiveRm[el.dataset.key] = el.value;
+    if (el.dataset.field === "date") draft.date = el.value;
+    if (el.dataset.field === "body") draft.body = el.value;
+  });
+  return draft;
+}
+
+function finish() {
+  if (state.locked || state.prompt) return;
+  const day = state.viewDay;
+  const draft = readDraftFromDom(day);
+  const outcomes = [];
+  const queue = [];
+  for (let i = 0; i < DAYS[day].length; i++) {
+    const lift = DAYS[day][i];
+    const key = keyOf(lift);
+    const rec = state.lifts[key];
+    if (rec.pendingTest) {
+      const five = Number(draft.fiveRm[key]);
+      if (!five) { alert("Enter the 5-rep max for " + lift.name + "."); return; }
+      outcomes.push({ key: key, name: lift.name, tier: lift.tier, kind: "test", fiveRm: five, weight: five });
+      continue;
+    }
+    const reps = (draft.reps[key] || []).map(Number);
+    if (reps.some(function (r) { return !Number.isFinite(r) || r < 0; })) {
+      alert("Enter every set for " + lift.name + ".");
+      return;
+    }
+    const scheme = schemeOf(rec);
+    const ok = reps.length === scheme.sets && reps.every(function (r) { return r >= scheme.reps; });
+    const outcome = {
+      key: key, name: lift.name, tier: lift.tier, kind: "sets",
+      weight: Number(rec.weight), stage: rec.stage, reps: reps, ok: ok
+    };
+    if (!ok && lift.tier < 3 && rec.stage === 3) {
+      queue.push(lift.tier === 1
+        ? { kind: "t1", key: key, name: lift.name, five: "" }
+        : { kind: "t2", key: key, name: lift.name, base: Number(rec.lastStage1Weight || rec.weight), add: Number(state.increments.t2Reset) });
+    }
+    outcomes.push(outcome);
+  }
+  const meta = {
+    day: day,
+    date: draft.date || todayISO(),
+    body: draft.body === "" ? null : Number(draft.body)
+  };
+  if (queue.length) {
+    state.prompt = { queue: queue, index: 0, outcomes: outcomes, meta: meta };
+    renderModal();
+    return;
+  }
+  commit(meta, outcomes);
+}
+
+function currentPromptItem() { return state.prompt.queue[state.prompt.index]; }
+function advancePrompt() {
+  state.prompt.index += 1;
+  if (state.prompt.index >= state.prompt.queue.length) {
+    const meta = state.prompt.meta;
+    const outcomes = state.prompt.outcomes;
+    state.prompt = null;
+    commit(meta, outcomes);
+  } else {
+    renderModal();
+  }
+}
+
+function commit(meta, outcomes) {
+  const snapshot = {
+    lifts: JSON.parse(JSON.stringify(state.lifts)),
+    nextDay: state.nextDay
+  };
+  const lines = [];
+  const logged = [];
+  outcomes.forEach(function (o) {
+    const rec = state.lifts[o.key];
+    rec.aside = "";
+    if (o.kind === "test" || o.reset === "five") {
+      const next = Math.round(o.fiveRm * 0.85);
+      rec.weight = next;
+      rec.stage = 1;
+      rec.pendingTest = false;
+      rec.lastStage1Weight = next;
+      rec.last = { date: meta.date, weight: o.fiveRm, reps: [5], success: true, test: true };
+      lines.push(o.name + ": 5RM " + fmtKg(o.fiveRm) + " kg, restart at " + fmtKg(next) + " kg on 5×3+");
+      logged.push({ name: o.name, weight: o.fiveRm, reps: [5], note: "5RM test, restart " + fmtKg(next) + " kg" });
+      return;
+    }
+    rec.last = { date: meta.date, weight: o.weight, reps: o.reps.slice(), success: o.ok };
+    if (o.stage === 1) rec.lastStage1Weight = o.weight;
+    if (o.tier === 3) {
+      const amrap = o.reps[o.reps.length - 1];
+      if (o.ok && amrap >= 25) {
+        rec.weight = roundKg(o.weight + Number(state.increments.accessory));
+        lines.push(o.name + ": AMRAP " + amrap + ", now " + fmtKg(rec.weight) + " kg");
+      } else if (!o.ok) {
+        lines.push(o.name + ": short of the sets. Repeat " + fmtKg(o.weight) + " kg");
+      } else {
+        lines.push(o.name + ": AMRAP " + amrap + ". Hold " + fmtKg(o.weight) + " kg until 25");
+      }
+    } else if (o.ok) {
+      const add = incrementFor(o.name);
+      rec.weight = roundKg(o.weight + add);
+      rec.pendingTest = false;
+      lines.push(o.name + ": done, now " + fmtKg(rec.weight) + " kg, still " + schemeLabel(o.tier, o.stage));
+    } else if (o.reset === "later") {
+      rec.pendingTest = true;
+      lines.push(o.name + ": last stage missed. Next time, test a 5RM");
+    } else if (o.reset === "t2") {
+      rec.weight = o.restart;
+      rec.stage = 1;
+      rec.lastStage1Weight = o.restart;
+      rec.pendingTest = false;
+      lines.push(o.name + ": restart Stage 1 at " + fmtKg(o.restart) + " kg");
+    } else if (o.stage < 3) {
+      rec.stage = o.stage + 1;
+      lines.push(o.name + ": missed. Stay at " + fmtKg(o.weight) + " kg, " + schemeLabel(o.tier, rec.stage));
+    }
+    logged.push({ name: o.name, weight: o.weight, reps: o.reps.slice(), note: "" });
+  });
+  state.history.unshift({
+    id: Date.now(),
+    source: "app",
+    day: meta.day,
+    date: meta.date,
+    body: meta.body,
+    pending: false,
+    waist: null,
+    lifts: logged
+  });
+  state.nextDay = meta.day === 4 ? 1 : meta.day + 1;
+  state.viewDay = state.nextDay;
+  state.undo = snapshot;
+  state.summary = lines;
+  delete state.drafts[meta.day];
+  persist();
+  render("top");
+}
+
+function undo() {
+  if (!state.undo) return;
+  state.lifts = state.undo.lifts;
+  state.nextDay = state.undo.nextDay;
+  state.viewDay = state.undo.nextDay;
+  if (state.history[0] && state.history[0].source === "app") state.history.shift();
+  state.undo = null;
+  state.summary = null;
+  persist();
+  render("top");
+}
+
+function sessionText(session) {
+  const lines = ["Day " + session.day, ""];
+  const bits = [];
+  if (session.date) bits.push(fileDate(session.date));
+  if (session.body != null && session.body !== "") bits.push("body weight: " + fmtKg(session.body) + " kg");
+  if (session.waist) bits.push("waist " + session.waist + " cm");
+  if (bits.length) lines.push(bits.join(", "));
+  session.lifts.forEach(function (lift) {
+    const reps = lift.reps ? lift.reps.join("-") : (lift.note || "");
+    lines.push(lift.name + ": " + fmtKg(lift.weight) + " kg" + (reps ? ", " + reps : ""));
+  });
+  return lines.join("\n");
+}
+
+function patchRep(key, index, delta, target) {
+  const draft = draftFor(state.viewDay);
+  const next = Math.max(0, Number(draft.reps[key][index] || 0) + delta);
+  draft.reps[key][index] = next;
+  persist();
+  const row = document.querySelector('.set[data-key="' + CSS.escape(key) + '"][data-i="' + index + '"]');
+  if (!row) return;
+  row.querySelector('input[data-field="rep"]').value = next;
+  row.classList.toggle("short", next < Number(target));
+}
+function patchWeight(key, delta) {
+  const rec = state.lifts[key];
+  rec.weight = roundKg(Math.max(0, Number(rec.weight) + delta));
+  persist();
+  const input = document.querySelector('input[data-field="weight"][data-key="' + CSS.escape(key) + '"]');
+  if (input) input.value = fmtKg(rec.weight);
+  const card = input && input.closest(".lift");
+  const why = card && card.querySelector(".why");
+  if (why) why.textContent = deltaLine(rec);
+}
+
+document.body.addEventListener("click", function (e) {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act;
+  if (act === "tab") { state.tab = b.dataset.tab; persist(); render("top"); }
+  if (act === "day") { state.viewDay = Number(b.dataset.day); state.tab = "today"; persist(); render("top"); }
+  if (act === "go-day") { state.viewDay = Number(b.dataset.day); state.tab = "today"; persist(); render("top"); }
+  if (act === "wdec") patchWeight(b.dataset.key, -1);
+  if (act === "winc") patchWeight(b.dataset.key, 1);
+  if (act === "rdec") patchRep(b.dataset.key, Number(b.dataset.i), -1, b.dataset.target);
+  if (act === "rinc") patchRep(b.dataset.key, Number(b.dataset.i), 1, b.dataset.target);
+  if (act === "stage") {
+    const rec = state.lifts[b.dataset.key];
+    rec.stage = Number(b.dataset.stage);
+    if (state.drafts[state.viewDay]) delete state.drafts[state.viewDay].reps[b.dataset.key];
+    persist();
+    render();
+  }
+  if (act === "rest") startTimer(Number(b.dataset.sec));
+  if (act === "finish") finish();
+  if (act === "undo") undo();
+  if (act === "dismiss") { state.summary = null; persist(); render(); }
+  if (act === "copy") {
+    const text = state.history.map(sessionText).join("\n\n");
+    navigator.clipboard.writeText(text).then(function () {
+      b.textContent = "Copied";
+    }).catch(function () {
+      alert(text);
+    });
+  }
+  if (act === "reset") {
+    if (confirm("Reset to Day 1 at the first session's weights? Sessions saved only in this browser will be removed.")) {
+      state = freshState();
+      persist();
+      render("top");
+    }
+  }
+  if (act === "use-five") {
+    const five = Number(document.getElementById("five-input").value);
+    if (!five) return;
+    const item = currentPromptItem();
+    const outcome = state.prompt.outcomes.find(function (o) { return o.key === item.key; });
+    outcome.reset = "five";
+    outcome.fiveRm = five;
+    advancePrompt();
+  }
+  if (act === "test-later") {
+    const item = currentPromptItem();
+    const outcome = state.prompt.outcomes.find(function (o) { return o.key === item.key; });
+    outcome.reset = "later";
+    advancePrompt();
+  }
+  if (act === "use-t2") {
+    const item = currentPromptItem();
+    const add = Number(document.getElementById("add-input").value);
+    const outcome = state.prompt.outcomes.find(function (o) { return o.key === item.key; });
+    outcome.reset = "t2";
+    outcome.restart = roundKg(item.base + (Number.isFinite(add) ? add : 0));
+    advancePrompt();
+  }
+  if (act === "prompt-back") { state.prompt = null; renderModal(); }
+  if (act === "timer-stop") stopTimer();
+  if (act === "timer-add") {
+    timerLeft += 30;
+    if (timerId) timerEndsAt = Date.now() + timerLeft * 1000;
+    paintTimer();
+  }
+});
+
+document.body.addEventListener("input", function (e) {
+  const t = e.target;
+  if (t.dataset.field === "weight" && t.value !== "") {
+    state.lifts[t.dataset.key].weight = Number(t.value);
+    const why = t.closest(".lift").querySelector(".why");
+    if (why) why.textContent = deltaLine(state.lifts[t.dataset.key]);
+    persist();
+  }
+  if (t.dataset.field === "rep") {
+    const draft = draftFor(state.viewDay);
+    draft.reps[t.dataset.key][Number(t.dataset.i)] = Number(t.value);
+    t.closest(".set").classList.toggle("short", Number(t.value) < Number(t.dataset.target));
+    persist();
+  }
+  if (t.dataset.field === "done") {
+    const draft = draftFor(state.viewDay);
+    draft.done[t.dataset.key][Number(t.dataset.i)] = t.checked;
+    persist();
+  }
+  if (t.dataset.field === "fiverm") {
+    const draft = draftFor(state.viewDay);
+    draft.fiveRm[t.dataset.key] = t.value;
+    const out = t.closest(".lift").querySelector(".restart");
+    out.textContent = t.value ? fmtKg(Math.round(Number(t.value) * 0.85)) + " kg" : "—";
+    persist();
+  }
+  if (t.dataset.field === "date") { draftFor(state.viewDay).date = t.value; persist(); }
+  if (t.dataset.field === "body") { draftFor(state.viewDay).body = t.value; persist(); }
+  if (t.dataset.field === "inc") {
+    state.increments[t.dataset.inc] = Number(t.value);
+    persist();
+  }
+  if (t.id === "add-input") {
+    const item = currentPromptItem();
+    item.add = Number(t.value);
+    const preview = document.getElementById("restart-preview");
+    if (preview) preview.textContent = fmtKg(item.base + (Number(t.value) || 0)) + " kg";
+  }
+});
+
+document.body.addEventListener("wheel", function (e) {
+  if (e.target.type === "number") e.target.blur();
+}, { passive: true });
+
+function startTimer(seconds) {
+  primeAudio();
+  timerLeft = seconds;
+  timerEndsAt = Date.now() + seconds * 1000;
+  if (timerId) clearInterval(timerId);
+  paintTimer();
+  timerId = setInterval(function () {
+    timerLeft = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
+    paintTimer();
+    if (Date.now() >= timerEndsAt) {
+      clearInterval(timerId);
+      timerId = null;
+      timerLeft = 0;
+      paintTimer();
+      beep();
+    }
+  }, 250);
+}
+function stopTimer() {
+  if (timerId) clearInterval(timerId);
+  timerId = null;
+  document.getElementById("timer").hidden = true;
+}
+function paintTimer() {
+  const box = document.getElementById("timer");
+  const left = Math.max(0, timerLeft);
+  const m = Math.floor(left / 60);
+  const s = String(left % 60).padStart(2, "0");
+  box.hidden = false;
+  if (!box.querySelector(".clock")) {
+    box.innerHTML = '<div class="sheet"><p class="word">Rest</p><p class="clock" aria-live="polite">0:00</p><div class="rowbtns"><button type="button" class="ghost" data-act="timer-add">+30s</button><button type="button" class="primary" data-act="timer-stop" style="margin-top:0">Stop</button></div></div>';
+  }
+  box.querySelector(".word").textContent = left === 0 ? "Rest over" : "Rest";
+  box.querySelector(".clock").textContent = m + ":" + s;
+  box.querySelector("[data-act='timer-stop']").textContent = left === 0 ? "Close" : "Stop";
+}
+function audioContext() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!audioCtx) audioCtx = new AC();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function primeAudio() {
+  const ctx = audioContext();
+  if (!ctx) return;
+  const buffer = ctx.createBuffer(1, 1, 22050);
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(ctx.destination);
+  src.start(0);
+}
+function beep() {
+  try {
+    const ctx = audioContext();
+    if (!ctx) return;
+    const play = function () {
+      [0, 0.22, 0.44].forEach(function (offset, i) {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.value = i === 2 ? 1175 : 880;
+        o.connect(g);
+        g.connect(ctx.destination);
+        const t = ctx.currentTime + offset;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.45, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        o.start(t);
+        o.stop(t + 0.2);
+      });
+    };
+    if (ctx.state === "suspended") ctx.resume().then(play).catch(function () {});
+    else play();
+  } catch (err) { /* silent if audio is blocked */ }
+}
+
+render("top");
+</script>
+</body>
+</html>
