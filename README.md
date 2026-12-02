@@ -26,7 +26,7 @@ A plus means the last set is as many reps as possible, stopping with 1–2 reps 
 - **Today.** The next day, with weight, stage, and a row per set. Check a set off, change the reps if you come up short, and start a rest timer. The timer chimes when it ends. Finish the day with the date and body weight.
 - **Days.** All four workouts and the weights they currently call for.
 - **Log.** Newest session first, in the same shape as `workouts.txt`. **Copy log** puts that text on the clipboard.
-- **Progress.** Lift weight by tier, plus body weight, drawn from dated sessions stored in the browser.
+- **Progress.** One chart for each day and tier, plus body weight, drawn from dated sessions stored in the browser.
 - **Rules.** The progression, and the kilogram jumps the app adds. **Reset to Day 1** clears the browser log and returns to the first session’s weights.
 
 Finishing a day updates the next weights:

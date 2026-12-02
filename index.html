@@ -84,6 +84,12 @@
     font-size: 0.84rem;
   }
   .chart svg { width: 100%; height: auto; display: block; }
+  h2.dayhead {
+    margin: 1.5rem 0 0.55rem;
+    font-family: Fraunces, Georgia, serif;
+    font-weight: 560;
+    font-size: 1.7rem;
+  }
   .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 0.85rem; list-style: none; padding: 0.55rem 0 0; margin: 0; }
   .legend li { display: flex; align-items: center; gap: 0.35rem; color: var(--muted); font-size: 0.85rem; }
   .legend i { width: 0.65rem; height: 0.65rem; border-radius: 99px; display: block; }
@@ -272,6 +278,7 @@
   th, td { text-align: left; padding: 0.35rem 0.3rem; border-bottom: 1px solid var(--line); }
   th { color: var(--dim); font-weight: 500; }
   .logitem header { display: flex; justify-content: space-between; gap: 0.5rem; }
+  .logitem header input { background: transparent; border: 0; padding: 0; color-scheme: dark; }
   .logitem .miss { color: var(--bad); }
   .pending { border-style: dashed; }
   .settings { display: grid; gap: 0.55rem; }
@@ -417,6 +424,9 @@ let timerId = null;
 let timerLeft = 0;
 let timerEndsAt = 0;
 let audioCtx = null;
+let chimeEl = null;
+let sounded = false;
+let audioGen = 0;
 
 function load() {
   try {
@@ -495,6 +505,7 @@ function draftFor(day) {
   if (!state.drafts) state.drafts = {};
   if (!state.drafts[day]) state.drafts[day] = { date: todayISO(), body: "", reps: {}, done: {}, fiveRm: {} };
   const d = state.drafts[day];
+  if (!d.datePicked) d.date = todayISO();
   if (!d.reps) d.reps = {};
   if (!d.done) d.done = {};
   if (!d.fiveRm) d.fiveRm = {};
@@ -551,15 +562,16 @@ function missedHistorically(day, lift) {
   });
 }
 
-const LIFT_COLOR = {
-  "Squat": "#f0a35e",
-  "Bench Press": "#9ec1ff",
-  "Deadlift": "#e4f58a",
-  "Overhead Press": "#f0a0c8",
-  "Lat Pulldown": "#b7d7b0",
-  "Dumbbell Row": "#e7c48a"
-};
+const TIER_COLOR = { 1: "#f0a35e", 2: "#9ec1ff", 3: "#b7d7b0" };
 
+function inferDay(lifts) {
+  const names = lifts.map(function (row) { return String(row[0]).toLowerCase(); }).join("|");
+  for (let day = 1; day <= 4; day++) {
+    const plan = DAYS[day].map(function (lift) { return lift.name.toLowerCase(); }).join("|");
+    if (plan === names) return day;
+  }
+  return null;
+}
 function chartSessions() {
   const rows = [];
   const seen = {};
@@ -568,11 +580,14 @@ function chartSessions() {
     const lifts = (s.lifts || []).filter(function (lift) {
       return lift.weight != null && Number.isFinite(Number(lift.weight));
     }).map(function (lift) { return [lift.name, Number(lift.weight)]; });
-    const key = s.date + "|" + JSON.stringify(lifts);
-    if (seen[key] || !lifts.length) return;
+    if (!lifts.length) return;
+    const day = Number(s.day) || inferDay(lifts);
+    const key = day + "|" + s.date + "|" + JSON.stringify(lifts);
+    if (seen[key]) return;
     seen[key] = true;
     rows.push({
       date: s.date,
+      day: day,
       body: s.body == null || s.body === "" ? null : Number(s.body),
       lifts: lifts
     });
@@ -580,29 +595,32 @@ function chartSessions() {
   rows.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
   return rows;
 }
-function seriesByTier(sessions, tier) {
-  const map = {};
+function seriesForDayTier(sessions, day, index) {
+  const lift = DAYS[day][index];
+  const want = lift.name.toLowerCase();
+  const points = [];
   sessions.forEach(function (s) {
-    const lift = s.lifts[tier];
-    if (!lift) return;
-    if (!map[lift[0]]) map[lift[0]] = [];
-    map[lift[0]].push({ t: s.date, y: Number(lift[1]) });
+    if (s.day !== day) return;
+    const at = s.lifts[index];
+    const logged = at && String(at[0]).toLowerCase() === want
+      ? at
+      : s.lifts.find(function (row) { return String(row[0]).toLowerCase() === want; });
+    if (!logged || !Number.isFinite(Number(logged[1]))) return;
+    points.push({ t: s.date, y: Number(logged[1]) });
   });
-  return Object.keys(map).sort().map(function (name) {
-    return { name: name, color: LIFT_COLOR[name] || "#f4f0e6", points: map[name] };
-  });
+  return [{ name: lift.name, color: TIER_COLOR[lift.tier] || "#f4f0e6", points: points }];
 }
 function stamp(iso) { return Date.parse(iso + "T12:00:00"); }
 function shortDate(iso) {
   const p = iso.split("-");
   return Number(p[2]) + " " + MONTHS[Number(p[1]) - 1];
 }
-function svgChart(series, hlines) {
+function svgChart(series, hlines, height) {
   const points = [];
   series.forEach(function (s) { s.points.forEach(function (p) { points.push(p); }); });
   if (!points.length) return '<p class="aside">No dated sessions yet.</p>';
   const w = 640;
-  const h = 260;
+  const h = height || 260;
   const pad = { l: 48, r: 28, t: 16, b: 40 };
   const times = points.map(function (p) { return stamp(p.t); });
   let yMin = Math.min.apply(null, points.map(function (p) { return p.y; }).concat((hlines || []).map(function (line) { return line.y; })));
@@ -674,21 +692,19 @@ function viewProgress() {
   const dated = sessions.length;
   const first = dated ? prettyDate(sessions[0].date) : "";
   const last = dated ? prettyDate(sessions[dated - 1].date) : "";
-  const tiers = [
-    ["Tier 1", "The heavy sets. First lift of each day.", 0],
-    ["Tier 2", "The higher-rep sets. Second lift of each day.", 1],
-    ["Tier 3", "Accessories. Third lift of each day.", 2]
-  ];
   let html = '<h1><span>Over</span>time</h1>';
-  html += '<p class="sub">' + (dated ? first + " to " + last + " · " + dated + " dated sessions." : "No dated sessions yet.") + " A workout finished here is added when it has a date.</p>";
-  tiers.forEach(function (tier) {
-    const series = seriesByTier(sessions, tier[2]);
-    html += '<article class="rule chart"><h2>' + tier[0] + "</h2>";
-    html += '<p class="aside">' + tier[1] + "</p>";
-    html += svgChart(series);
-    html += legend(series);
-    html += "</article>";
-  });
+  html += '<p class="sub">' + (dated ? first + " to " + last + " · " + dated + " dated sessions." : "No dated sessions yet.") + " Each day and tier has its own chart. A workout finished here is added when it has a date.</p>";
+  for (let day = 1; day <= 4; day++) {
+    html += '<h2 class="dayhead">Day ' + day + "</h2>";
+    DAYS[day].forEach(function (lift, index) {
+      const series = seriesForDayTier(sessions, day, index);
+      html += '<article class="rule chart">';
+      html += "<h2>" + esc(lift.name) + "</h2>";
+      html += '<p class="aside"><span class="tier t' + lift.tier + '">Tier ' + lift.tier + "</span></p>";
+      html += series[0].points.length ? svgChart(series, [], 210) : '<p class="aside">No dated sessions for this lift yet.</p>';
+      html += "</article>";
+    });
+  }
   const bodyPoints = sessions.filter(function (s) { return Number.isFinite(s.body); }).map(function (s) {
     return { t: s.date, y: s.body };
   });
@@ -889,9 +905,12 @@ function viewDays() {
 function viewLog() {
   let html = '<h1><span>Your</span>log</h1><p class="sub">Newest first, in the same shape as workouts.txt. Sessions you finish here stay in this browser.</p>';
   html += '<div class="rowbtns"><button type="button" class="ghost" data-act="copy">Copy log</button></div>';
-  state.history.forEach(function (session) {
+  state.history.forEach(function (session, i) {
     html += '<article class="logitem' + (session.pending ? " pending" : "") + '">';
-    html += "<header><strong>Day " + session.day + "</strong><span>" + (session.date ? prettyDate(session.date) : "No date") + "</span></header>";
+    const when = session.date
+      ? '<input type="date" aria-label="Session date" data-field="logdate" data-i="' + i + '" value="' + esc(session.date) + '">'
+      : "<span>No date</span>";
+    html += "<header><strong>Day " + session.day + "</strong>" + when + "</header>";
     const meta = [];
     if (session.body != null && session.body !== "") meta.push(fmtKg(session.body) + " kg");
     if (session.waist) meta.push("waist " + session.waist + " cm");
@@ -986,7 +1005,6 @@ function readDraftFromDom(day) {
     if (el.dataset.field === "rep") draft.reps[el.dataset.key][Number(el.dataset.i)] = Number(el.value);
     if (el.dataset.field === "weight" && el.value !== "") state.lifts[el.dataset.key].weight = Number(el.value);
     if (el.dataset.field === "fiverm") draft.fiveRm[el.dataset.key] = el.value;
-    if (el.dataset.field === "date") draft.date = el.value;
     if (el.dataset.field === "body") draft.body = el.value;
   });
   return draft;
@@ -1266,7 +1284,23 @@ document.body.addEventListener("input", function (e) {
     out.textContent = t.value ? fmtKg(Math.round(Number(t.value) * 0.85)) + " kg" : "—";
     persist();
   }
-  if (t.dataset.field === "date") { draftFor(state.viewDay).date = t.value; persist(); }
+  if (t.dataset.field === "date") {
+    const draft = draftFor(state.viewDay);
+    draft.date = t.value;
+    draft.datePicked = t.value !== "";
+    persist();
+  }
+  if (t.dataset.field === "logdate" && t.value) {
+    const session = state.history[Number(t.dataset.i)];
+    const old = session.date;
+    session.date = t.value;
+    session.lifts.forEach(function (lift, i) {
+      const plan = DAYS[session.day] && DAYS[session.day][i];
+      const rec = plan && state.lifts[keyOf(plan)];
+      if (rec && rec.last && rec.last.date === old) rec.last.date = t.value;
+    });
+    persist();
+  }
   if (t.dataset.field === "body") { draftFor(state.viewDay).body = t.value; persist(); }
   if (t.dataset.field === "inc") {
     state.increments[t.dataset.inc] = Number(t.value);
@@ -1285,6 +1319,11 @@ document.body.addEventListener("wheel", function (e) {
 }, { passive: true });
 
 function startTimer(seconds) {
+  sounded = false;
+  if (chimeEl) {
+    chimeEl.pause();
+    chimeEl.currentTime = 0;
+  }
   primeAudio();
   timerLeft = seconds;
   timerEndsAt = Date.now() + seconds * 1000;
@@ -1303,8 +1342,17 @@ function startTimer(seconds) {
   }, 250);
 }
 function stopTimer() {
+  const running = timerId !== null;
   if (timerId) clearInterval(timerId);
   timerId = null;
+  if (running) {
+    sounded = true;
+    if (chimeEl) {
+      chimeEl.pause();
+      chimeEl.currentTime = 0;
+    }
+  }
+  timerEndsAt = 0;
   document.getElementById("timer").hidden = true;
 }
 function paintTimer() {
@@ -1320,6 +1368,58 @@ function paintTimer() {
   box.querySelector(".clock").textContent = m + ":" + s;
   box.querySelector("[data-act='timer-stop']").textContent = left === 0 ? "Close" : "Stop";
 }
+function chimeUrl() {
+  const rate = 22050;
+  const total = 1.35;
+  const samples = new Int16Array(Math.floor(rate * total));
+  function tone(at, freq, dur) {
+    const start = Math.floor(at * rate);
+    const len = Math.floor(dur * rate);
+    for (let i = 0; i < len; i++) {
+      const env = Math.sin(Math.PI * i / len);
+      const v = Math.sin(2 * Math.PI * freq * i / rate) * env * 0.95;
+      samples[start + i] = Math.max(-32767, Math.min(32767, v * 32767));
+    }
+  }
+  tone(0, 880, 0.28);
+  tone(0.38, 880, 0.28);
+  tone(0.76, 1175, 0.48);
+  const dataSize = samples.length * 2;
+  const buf = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buf);
+  function write(offset, text) {
+    for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+  }
+  write(0, "RIFF");
+  view.setUint32(4, 36 + dataSize, true);
+  write(8, "WAVE");
+  write(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true);
+  view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  write(36, "data");
+  view.setUint32(40, dataSize, true);
+  let offset = 44;
+  for (let i = 0; i < samples.length; i++, offset += 2) view.setInt16(offset, samples[i], true);
+  const bytes = new Uint8Array(buf);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 4096) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 4096));
+  }
+  return "data:audio/wav;base64," + btoa(binary);
+}
+function restChime() {
+  if (!chimeEl) {
+    chimeEl = new Audio(chimeUrl());
+    chimeEl.preload = "auto";
+    chimeEl.setAttribute("playsinline", "");
+  }
+  return chimeEl;
+}
 function audioContext() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
@@ -1328,37 +1428,54 @@ function audioContext() {
   return audioCtx;
 }
 function primeAudio() {
+  audioContext();
+  const el = restChime();
+  const gen = ++audioGen;
+  el.volume = 0.001;
+  const pending = el.play();
+  const unlock = function () {
+    if (gen !== audioGen || sounded) return;
+    el.pause();
+    el.currentTime = 0;
+    el.volume = 1;
+  };
+  if (pending && pending.then) pending.then(unlock).catch(function () {});
+  else unlock();
+}
+function tone() {
   const ctx = audioContext();
   if (!ctx) return;
-  const buffer = ctx.createBuffer(1, 1, 22050);
-  const src = ctx.createBufferSource();
-  src.buffer = buffer;
-  src.connect(ctx.destination);
-  src.start(0);
+  const play = function () {
+    [[0, 880, 0.28], [0.38, 880, 0.28], [0.76, 1175, 0.48]].forEach(function (n) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.value = n[1];
+      o.connect(g);
+      g.connect(ctx.destination);
+      const t = ctx.currentTime + n[0];
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.7, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + n[2]);
+      o.start(t);
+      o.stop(t + n[2] + 0.02);
+    });
+  };
+  if (ctx.state === "running") play();
+  else ctx.resume().then(play).catch(function () {});
 }
 function beep() {
-  try {
-    const ctx = audioContext();
-    if (!ctx) return;
-    const play = function () {
-      [0, 0.22, 0.44].forEach(function (offset, i) {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = "triangle";
-        o.frequency.value = i === 2 ? 1175 : 880;
-        o.connect(g);
-        g.connect(ctx.destination);
-        const t = ctx.currentTime + offset;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.45, t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-        o.start(t);
-        o.stop(t + 0.2);
-      });
-    };
-    if (ctx.state === "suspended") ctx.resume().then(play).catch(function () {});
-    else play();
-  } catch (err) { /* silent if audio is blocked */ }
+  if (sounded) return;
+  sounded = true;
+  audioGen++;
+  const el = restChime();
+  el.muted = false;
+  el.volume = 1;
+  try { el.currentTime = 0; } catch (err) { /* not seekable yet */ }
+  const pending = el.play();
+  if (pending && pending.catch) pending.catch(function () { tone(); });
+  else tone();
+  if (navigator.vibrate) navigator.vibrate([220, 90, 220, 90, 320]);
 }
 
 render("top");
